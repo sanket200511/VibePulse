@@ -16,10 +16,11 @@ import { ToastProvider } from "../ui/ToastProvider";
 import { useAuth } from "../../lib/auth-context";
 import { LogOut, User as UserIcon } from "lucide-react";
 import { BackendStatusBanner } from "../common/BackendStatusBanner";
+import { AccountTokenButton } from "./AccountTokenButton";
 
 export function AppLayout() {
   useLiveObservability();
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
 
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col">
@@ -33,7 +34,7 @@ export function AppLayout() {
       </a>
 
       <header className="border-border/80 bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md">
-        <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-1 sm:px-6">
           <Link
             to="/"
             className="text-foreground hover:text-primary focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2"
@@ -54,21 +55,24 @@ export function AppLayout() {
             <ThemeToggle />
             {user ? (
               <div className="flex items-center gap-1.5">
-                <div className="border-border/60 bg-muted/30 flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs">
-                  {user.avatar_url ? (
-                    <img
-                      src={user.avatar_url}
-                      alt={user.full_name || user.email}
-                      className="h-4 w-4 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-400">
-                      {(user.full_name || user.email || "U").charAt(0).toUpperCase()}
+                <div className="flex flex-col items-start">
+                  <div className="border-border/60 bg-muted/30 flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs">
+                    {user.avatar_url ? (
+                      <img
+                        src={user.avatar_url}
+                        alt={user.full_name || user.email}
+                        className="h-4 w-4 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-400">
+                        {(user.full_name || user.email || "U").charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="hidden max-w-[120px] truncate text-xs font-medium sm:inline-block">
+                      {user.full_name || user.email.split("@")[0]}
                     </span>
-                  )}
-                  <span className="hidden max-w-[120px] truncate text-xs font-medium sm:inline-block">
-                    {user.full_name || user.email.split("@")[0]}
-                  </span>
+                  </div>
+                  {token && <AccountTokenButton authToken={token} />}
                 </div>
                 <button
                   type="button"
